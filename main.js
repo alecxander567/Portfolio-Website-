@@ -19,10 +19,31 @@ function toggleDarkMode() {
 
 function updateThemeBtn(isDark) {
   const btn = document.getElementById("theme-btn");
-  if (btn) btn.textContent = isDark ? "☀ Light" : "☽ Dark";
+  if (!btn) return;
+  btn.textContent = isDark ? "☀ Light" : "☽ Dark";
+  btn.setAttribute(
+    "aria-label",
+    isDark ? "Switch to light theme" : "Switch to dark theme",
+  );
 }
 
 applyTheme();
+
+// ============================================
+// SCROLL PROGRESS
+// ============================================
+const scrollProgress = document.getElementById("scroll-progress");
+
+function updateScrollProgress() {
+  if (!scrollProgress) return;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = max > 0 ? window.scrollY / max : 0;
+  scrollProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+}
+
+window.addEventListener("scroll", updateScrollProgress, { passive: true });
+window.addEventListener("resize", updateScrollProgress);
+updateScrollProgress();
 
 // ============================================
 // CUSTOM CURSOR
@@ -114,12 +135,21 @@ const menuBtn = document.getElementById("menu-btn");
 const mobileMenu = document.getElementById("mobile-menu");
 
 if (menuBtn && mobileMenu) {
+  const setMenuState = (open) => {
+    mobileMenu.classList.toggle("hidden", !open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+  };
+
   menuBtn.addEventListener("click", () => {
-    mobileMenu.classList.toggle("hidden");
+    setMenuState(mobileMenu.classList.contains("hidden"));
   });
 
   mobileMenu.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+    link.addEventListener("click", () => setMenuState(false));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMenuState(false);
   });
 }
 
